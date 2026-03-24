@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Food Calorie Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 16px;
+            padding-bottom: 30px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 30px 25px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+        }
+
+        .login-card h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 24px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .error-message {
+            color: #ff4757;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        /* Main App */
+        .main-app {
+            display: none;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.95);
+            padding: 8px 16px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #fafafa;
+        }
+
+        .upload-area:active {
+            background: #f0f0f0;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 15px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .form-group {
+            margin-top: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .preview-section {
+            margin-top: 15px;
+            display: none;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .daily-summary {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .daily-summary h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px 10px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+
+        .entries-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .entries-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .entries-header h2 {
+            font-size: 18px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .entries-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .entry-card {
+            display: flex;
+            gap: 15px;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .entry-image {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .entry-details {
+            flex: 1;
+        }
+
+        .entry-food {
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .entry-calories {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 18px;
+            margin: 4px 0;
+        }
+
+        .entry-time {
+            color: #999;
+            font-size: 11px;
+        }
+
+        .entry-notes {
+            color: #666;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            align-self: center;
+        }
+
+        .loading, .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            .entry-image {
+                width: 60px;
+                height: 60px;
+            }
+            .stat-value {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <h2>🍽️ Food Tracker</h2>
+            <input type="text" id="username" placeholder="Enter your username" autocomplete="off">
+            <button onclick="login()">Login / Sign Up</button>
+            <div class="error-message" id="loginError"></div>
+            <div style="margin-top: 15px; font-size: 12px; color: #888;">✅ Data syncs to Google Sheets</div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="main-app" id="mainApp">
+        <div class="container">
+            <div class="header">
+                <h1>🍽️ Food Tracker</h1>
+                <div class="user-info">
+                    <span>👤 <span id="currentUser"></span></span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">Tap to take photo or upload</div>
+                    <div class="upload-hint">JPG, PNG up to 5MB</div>
+                </div>
+                <input type="file" id="imageInput" accept="image/*" capture="environment">
+                
+                <div class="preview-section" id="previewSection">
+                    <img id="previewImage" class="preview-image">
+                </div>
+                
+                <div class="form-group">
+                    <label>🍲 Food Description</label>
+                    <input type="text" id="foodDescription" placeholder="e.g., Grilled Chicken Salad">
+                </div>
+                
+                <div class="form-group">
+                    <label>🔥 Calories</label>
+                    <input type="number" id="calories" placeholder="Enter calories">
+                </div>
+                
+                <div class="form-group">
+                    <label>📝 Notes (Optional)</label>
+                    <input type="text" id="notes" placeholder="Any notes...">
+                </div>
+                
+                <button class="btn" onclick="addEntry()">+ Add to Log</button>
+            </div>
+            
+            <div class="daily-summary">
+                <h2>📊 Today's Summary</h2>
+                <div class="summary-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCalories">0</div>
+                        <div class="stat-label">Total Cal</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="mealCount">0</div>
+                        <div class="stat-label">Meals</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgCalories">0</div>
+                        <div class="stat-label">Avg</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="entries-section">
+                <div class="entries-header">
+                    <h2>📋 Food Log</h2>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" onclick="filterEntries('all', this)">All</button>
+                        <button class="filter-btn" onclick="filterEntries('breakfast', this)">🍳</button>
+                        <button class="filter-btn" onclick="filterEntries('lunch', this)">🥗</button>
+                        <button class="filter-btn" onclick="filterEntries('dinner', this)">🍽️</button>
+                        <button class="filter-btn" onclick="filterEntries('snack', this)">🍎</button>
+                    </div>
+                </div>
+                <div class="entries-list" id="entriesList">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ IMPORTANT: Replace this with your Google Apps Script URL
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNm4Sad3rx8t5ZlmzGAjJS3cGF2FL02dMMc76QNKgzR0nTmFFDe7H8Zg3BC0t8Iwk0vg/exec';
+        
+        let currentUserId = null;
+        let entries = [];
+        let currentImageData = null;
+        let currentFilter = 'all';
+        
+        async function login() {
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                document.getElementById('loginError').textContent = 'Please enter a username';
+                return;
+            }
+            
+            currentUserId = username;
+            localStorage.setItem('calorieTrackerUser', currentUserId);
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUserId;
+            
+            await loadEntriesFromCloud();
+        }
+        
+        function logout() {
+            currentUserId = null;
+            localStorage.removeItem('calorieTrackerUser');
+            entries = [];
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('username').value = '';
+        }
+        
+        function checkExistingUser() {
+            const savedUser = localStorage.getItem('calorieTrackerUser');
+            if (savedUser) {
+                currentUserId = savedUser;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                document.getElementById('currentUser').textContent = currentUserId;
+                loadEntriesFromCloud();
+            }
+        }
+        
+        async function loadEntriesFromCloud() {
+            try {
+                const url = `${GOOGLE_SCRIPT_URL}?action=getEntries&userId=${encodeURIComponent(currentUserId)}&t=${Date.now()}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (Array.isArray(data)) {
+                    entries = data;
+                    const today = new Date().toDateString();
+                    entries = entries.filter(entry => {
+                        const entryDate = new Date(entry.date).toDateString();
+                        return entryDate === today;
+                    });
+                    updateDisplay();
+                } else {
+                    entries = [];
+                    updateDisplay();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('entriesList').innerHTML = '<div class="empty-state">⚠️ Connection error. Check your internet.</div>';
+            }
+        }
+        
+        async function saveEntryToCloud(entry) {
+            try {
+                const formData = new FormData();
+                formData.append('action', 'addEntry');
+                formData.append('userId', currentUserId);
+                formData.append('entry', JSON.stringify(entry));
+                
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                return result.success === true;
+            } catch (error) {
+                console.error('Error saving:', error);
+                return false;
+            }
+        }
+        
+        async function deleteEntryFromCloud(entryId) {
+            try {
+                const formData = new FormData();
+                formData.append('action', 'deleteEntry');
+                formData.append('userId', currentUserId);
+                formData.append('entryId', entryId);
+                
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                return result.success === true;
+            } catch (error) {
+                console.error('Error deleting:', error);
+                return false;
+            }
+        }
+        
+        async function addEntry() {
+            const foodName = document.getElementById('foodDescription').value.trim();
+            const calories = parseInt(document.getElementById('calories').value);
+            const notes = document.getElementById('notes').value.trim();
+            
+            if (!currentImageData) {
+                alert('Please take or upload a photo first!');
+                return;
+            }
+            
+            if (!foodName) {
+                alert('Please enter food description!');
+                return;
+            }
+            
+            if (isNaN(calories) || calories <= 0) {
+                alert('Please enter valid calories!');
+                return;
+            }
+            
+            const now = new Date();
+            const hour = now.getHours();
+            let mealType = 'snack';
+            if (hour < 11) mealType = 'breakfast';
+            else if (hour < 15) mealType = 'lunch';
+            else if (hour < 20) mealType = 'dinner';
+            
+            const entry = {
+                id: Date.now().toString(),
+                timestamp: now.toISOString(),
+                userId: currentUserId,
+                imageData: currentImageData,
+                foodName: foodName,
+                calories: calories,
+                notes: notes,
+                mealType: mealType,
+                date: now.toISOString()
+            };
+            
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '💾 Saving...';
+            btn.disabled = true;
+            
+            const saved = await saveEntryToCloud(entry);
+            
+            if (saved) {
+                entries.push(entry);
+                updateDisplay();
+                
+                document.getElementById('previewSection').style.display = 'none';
+                document.getElementById('foodDescription').value = '';
+                document.getElementById('calories').value = '';
+                document.getElementById('notes').value = '';
+                currentImageData = null;
+                
+                alert('✅ Saved to cloud!');
+            } else {
+                alert('❌ Save failed. Check connection.');
+            }
+            
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+        
+        async function deleteEntry(index) {
+            if (confirm('Delete this entry?')) {
+                const entry = entries[index];
+                const deleted = await deleteEntryFromCloud(entry.id);
+                
+                if (deleted) {
+                    entries.splice(index, 1);
+                    updateDisplay();
+                } else {
+                    alert('Delete failed');
+                }
+            }
+        }
+        
+        function updateDisplay() {
+            let displayEntries = entries;
+            if (currentFilter !== 'all') {
+                displayEntries = entries.filter(entry => entry.mealType === currentFilter);
+            }
+            displayEntries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            const entriesList = document.getElementById('entriesList');
+            if (displayEntries.length === 0) {
+                entriesList.innerHTML = '<div class="empty-state">🍽️ No entries yet. Take a photo!</div>';
+            } else {
+                entriesList.innerHTML = displayEntries.map((entry, idx) => {
+                    const originalIndex = entries.findIndex(e => e.id === entry.id);
+                    const entryTime = new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    const mealEmoji = { breakfast: '🍳', lunch: '🥗', dinner: '🍽️', snack: '🍎' }[entry.mealType] || '🍽️';
+                    return `
+                    <div class="entry-card">
+                        <img src="${entry.imageData}" class="entry-image" alt="Food">
+                        <div class="entry-details">
+                            <div class="entry-food">${escapeHtml(entry.foodName)}</div>
+                            <div class="entry-calories">🔥 ${entry.calories} cal</div>
+                            <div class="entry-time">${mealEmoji} ${entryTime}</div>
+                            ${entry.notes ? `<div class="entry-notes">📝 ${escapeHtml(entry.notes)}</div>` : ''}
+                        </div>
+                        <button class="delete-btn" onclick="deleteEntry(${originalIndex})">🗑️</button>
+                    </div>
+                `}).join('');
+            }
+            
+            const totalCalories = entries.reduce((sum, entry) => sum + entry.calories, 0);
+            const mealCount = entries.length;
+            const avgCalories = mealCount > 0 ? Math.round(totalCalories / mealCount) : 0;
+            
+            document.getElementById('totalCalories').textContent = totalCalories;
+            document.getElementById('mealCount').textContent = mealCount;
+            document.getElementById('avgCalories').textContent = avgCalories;
+        }
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+        
+        uploadArea.addEventListener('click', () => {
+            imageInput.click();
+        });
+        
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Image too large! Max 5MB');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    currentImageData = e.target.result;
+                    const previewImage = document.getElementById('previewImage');
+                    previewImage.src = currentImageData;
+                    document.getElementById('previewSection').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        function filterEntries(type, btnElement) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (btnElement) btnElement.classList.add('active');
+            updateDisplay();
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        checkExistingUser();
+    </script>
+</body>
+</html>
